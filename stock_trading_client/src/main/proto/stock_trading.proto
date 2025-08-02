@@ -1,0 +1,47 @@
+syntax="proto3";
+option java_multiple_files=true;
+option java_package="com.client.grpc";
+option java_outer_classname="StockTradingProto";
+
+message StockRequest{
+  string stock_symbol=1;
+}
+message StockResponse{
+  string stock_symbol=1;
+  double price=2;
+  string timestamp=3;
+}
+
+message StockOrder{
+  string order=1;
+  string stock_symbol=2;
+  int32 quantity=3;
+  double price=4;
+  string order_type=5; //BUY Stocks
+}
+message OrderSummary{
+  int32 total_order=1;
+  double total_amount=2;
+  int32 success_count=3;
+}
+
+message TradeStatus{
+  string order_id=1;
+  string status=2; // execute, failed, pending
+  string message=3; // reason if failed or success message
+  string timestamp=4;
+}
+
+service StockTradingService{
+  // unary RPC-> get current stock price
+  rpc getStockPrice(StockRequest) returns (StockResponse);
+
+  // server streaming
+  rpc subscribeStockPrice(StockRequest) returns (stream StockResponse);
+
+  // client streaming
+  rpc bulkStockOrder(stream StockOrder) returns (OrderSummary);
+
+  // Bi-directional streaming
+  rpc liveTrading(stream StockOrder) returns (stream TradeStatus);
+}
